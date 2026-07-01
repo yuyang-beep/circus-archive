@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>马戏团 · HUMAN 3.0</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+
+  <div id="screen-lobby" class="screen active">
+    <div class="opening" style="padding-top:1.5rem;">
+      <div class="file-tag">CIRCUS · LIVE</div>
+      <h1 style="margin-top:.6rem;">马戏团</h1>
+      <div class="line">四种维度，一场演出，谁能笑到最后</div>
+    </div>
+    <label class="field-label">你的名字</label>
+    <input id="inp-name" type="text" placeholder="登台前，请留下你的名字" maxlength="12" autocomplete="off">
+    <div class="lobby-actions">
+      <div class="lobby-card">
+        <p class="lobby-card-title">创建房间</p>
+        <p class="lobby-card-desc">你将成为房主，正常参与表演与计分</p>
+        <button id="btn-create" class="btn">创建房间</button>
+      </div>
+      <div class="lobby-divider">或</div>
+      <div class="lobby-card">
+        <p class="lobby-card-title">加入房间</p>
+        <p class="lobby-card-desc">输入房主提供的四位房间码</p>
+        <input id="inp-room" type="text" placeholder="房间码" maxlength="4" autocomplete="off">
+        <button id="btn-join" class="btn secondary">加入房间</button>
+      </div>
+    </div>
+    <div id="lobby-error" class="error-msg"></div>
+  </div>
+
+  <div id="screen-waiting" class="screen">
+    <h2 style="font-weight:normal; letter-spacing:.1em;">等待入场</h2>
+    <p style="margin-top:.5rem; color:var(--text-dim);">房间码 <span id="room-code" class="lobby-code" style="display:inline; font-size:1.1rem; letter-spacing:.2em; margin:0;"></span></p>
+    <div id="player-list" class="player-list"></div>
+    <button id="btn-start" class="btn hidden" style="margin-top:1rem;">开始游戏（需满8人）</button>
+    <p id="wait-hint" style="margin-top:.75rem; color:var(--text-dim); font-size:.85rem;"></p>
+  </div>
+
+  <div id="screen-game" class="screen">
+    <header class="game-header">
+      <span class="round-tag" id="hdr-round"></span>
+      <span class="role-tag" id="hdr-phase"></span>
+      <span class="role-tag" id="hdr-role"></span>
+    </header>
+
+    <div id="panel-registration" class="panel hidden">
+      <div class="phase-label">报名 · 选择你的节目与分组</div>
+      <div id="reg-turn" style="text-align:center; margin-bottom:1rem; color:var(--text-dim);"></div>
+      <div id="reg-grid"></div>
+    </div>
+
+    <div id="panel-free" class="panel hidden">
+      <p class="phase-label">自由阶段 — 可自由讨论策略与合作意向</p>
+      <button id="btn-end-free" class="btn hidden">结束交流，进入行动</button>
+    </div>
+
+    <div id="panel-action" class="panel hidden">
+      <div class="phase-label">秘密行动 · 分配5点体力（震撼/技艺/欢笑/神秘）</div>
+      <div id="action-controls"></div>
+      <p id="action-wait" class="waiting-state hidden"></p>
+    </div>
+
+    <div id="panel-assist" class="panel hidden">
+      <div class="phase-label">助演阶段</div>
+      <div id="assist-controls"></div>
+    </div>
+
+    <div id="panel-roundend" class="panel hidden">
+      <div class="phase-label">本轮结算</div>
+      <div id="roundend-summary"></div>
+      <div id="leaderboard"></div>
+      <button id="btn-next-round" class="btn hidden" style="margin-top:1rem;">下一轮</button>
+    </div>
+
+    <div id="panel-ended" class="panel hidden" style="text-align:center;">
+      <p style="color:var(--gold); letter-spacing:.1em; font-size:1.1rem;">演出结束</p>
+      <p style="color:var(--text-dim); margin-top:.5rem;">正在前往终幕档案…</p>
+    </div>
+  </div>
+
+  <div id="conn-banner" class="conn-banner hidden">网络断开，正在重连…</div>
+</div>
+<script src="/socket.io/socket.io.js"></script>
+<script type="module" src="/dist/client/play.js"></script>
+</body>
+</html>
