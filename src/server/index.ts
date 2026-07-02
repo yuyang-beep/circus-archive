@@ -20,9 +20,6 @@ const PORT = process.env.PORT ? Number(process.env.PORT) : 3002;
 app.get('/', (_req, res) => {
   res.sendFile(path.join(ROOT, 'public', 'play.html'));
 });
-app.get('/archive', (_req, res) => {
-  res.sendFile(path.join(ROOT, 'public', 'index.html'));
-});
 app.use('/dist', express.static(path.join(ROOT, 'dist')));
 app.use(express.static(path.join(ROOT, 'public')));
 

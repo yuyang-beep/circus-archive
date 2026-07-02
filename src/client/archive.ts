@@ -1,7 +1,6 @@
 import type { ArchiveData, RoundResult, ShowSettlement } from '../shared/types.js';
 import { DIMENSION_LABEL } from '../shared/types.js';
 import { computeGame } from '../shared/scoring.js';
-import { SAMPLE_DATA } from '../shared/sampleData.js';
 import { ROLES } from '../shared/roles.js';
 
 const ROMAN_ROUND = ['Ⅰ', 'Ⅱ', 'Ⅲ', 'Ⅳ'];
@@ -23,14 +22,6 @@ function byId<T extends { id: string }>(items: T[]): Record<string, T> {
 }
 function initial(name: string): string {
   return name.trim().slice(0, 1) || '?';
-}
-
-function loadArchiveData(): ArchiveData {
-  const live = sessionStorage.getItem('archiveData');
-  if (live) {
-    try { return JSON.parse(live) as ArchiveData; } catch { /* fall through to sample */ }
-  }
-  return SAMPLE_DATA;
 }
 
 function renderHero(data: ArchiveData): void {
@@ -221,8 +212,13 @@ function dismissLoadingGate(): void {
   }, holdMs);
 }
 
-function init(): void {
-  const data = loadArchiveData();
+/**
+ * Renders the full finale archive into the DOM (hero, score teaser, timeline,
+ * per-show replay, final ranking). The markup targets fixed IDs that live in the
+ * `#screen-archive` block of play.html, so this runs inline when a live game ends —
+ * there is no standalone archive page/URL anymore.
+ */
+export function renderArchive(data: ArchiveData): void {
   const { roundResults, finalScores, finalAttributes } = computeGame(data);
   renderHero(data);
   renderTeaser(finalScores);
@@ -232,5 +228,3 @@ function init(): void {
   setupRevealObserver();
   dismissLoadingGate();
 }
-
-init();

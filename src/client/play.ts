@@ -1,6 +1,7 @@
 import { DIMENSIONS, DIMENSION_LABEL } from '../shared/types.js';
-import type { AttributeSet, Dimension, GroupLabel, ShowPosition } from '../shared/types.js';
+import type { ArchiveData, AttributeSet, Dimension, GroupLabel, ShowPosition } from '../shared/types.js';
 import { ROLES } from '../shared/roles.js';
+import { renderArchive } from './archive.js';
 
 declare const io: (opts?: Record<string, unknown>) => any;
 
@@ -100,6 +101,7 @@ interface ViewState {
 
 let staminaDraft: AttributeSet = { shock: 0, skill: 0, joy: 0, mystery: 0 };
 let lastPhase = '';
+let archiveShown = false;
 
 function playerName(state: ViewState, id: string): string {
   return state.players.find((p) => p.id === id)?.name ?? id;
@@ -285,7 +287,18 @@ function renderRoundEnd(state: ViewState): void {
   nextBtn.textContent = state.roundIndex >= 4 ? '查看终幕档案' : '下一轮';
 }
 
+// Once the finale archive is on screen we stay there — ignore any further state
+// pushes (e.g. a reconnect broadcast) that would otherwise swap back to the game.
+function showArchive(data: ArchiveData): void {
+  if (archiveShown) return;
+  archiveShown = true;
+  showScreen('screen-archive');
+  window.scrollTo(0, 0);
+  renderArchive(data);
+}
+
 function render(state: ViewState): void {
+  if (archiveShown) return;
   if (state.phase !== 'lobby' && lastPhase !== state.phase) staminaDraft = { shock: 0, skill: 0, joy: 0, mystery: 0 };
   lastPhase = state.phase;
 
@@ -303,9 +316,8 @@ function render(state: ViewState): void {
 
 socket.on('state', (state: ViewState) => render(state));
 
-socket.on('archive-data', (data: unknown) => {
-  sessionStorage.setItem('archiveData', JSON.stringify(data));
-  setTimeout(() => { window.location.href = '/archive'; }, 1200);
+socket.on('archive-data', (data: ArchiveData) => {
+  showArchive(data);
 });
 
 // ── reconnect on load / socket reconnect ──
